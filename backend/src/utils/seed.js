@@ -3,8 +3,61 @@ import { connectDatabase, disconnectDatabase } from "../config/db.js";
 import { User } from "../models/User.js";
 import { Application } from "../models/Application.js";
 import { WeeklyLog } from "../models/WeeklyLog.js";
+import { Department } from "../models/Department.js";
+import { Batch } from "../models/Batch.js";
+import { Drive } from "../models/Drive.js";
 
 export const seedDemoData = async () => {
+  if ((await Department.countDocuments()) === 0) {
+    await Department.insertMany([
+      { name: "Computer Science", code: "CSE", hodName: "Dr. R. K. Gupta" },
+      { name: "Information Technology", code: "IT", hodName: "Dr. S. Verma" },
+      { name: "Electronics & Communication", code: "ECE", hodName: "Dr. A. Mishra" },
+    ]);
+  }
+
+  if ((await Batch.countDocuments()) === 0) {
+    await Batch.insertMany([
+      { name: "2023-2027", graduationYear: 2027, department: "All Departments", isActive: true },
+      { name: "2024-2028", graduationYear: 2028, department: "All Departments", isActive: true },
+    ]);
+  }
+
+  const existingAdmin = await User.findOne({ email: "admin@interntrack.edu" });
+  if (!existingAdmin) {
+    await User.create({
+      name: "System Admin",
+      email: "admin@interntrack.edu",
+      password: "Password123!",
+      role: "admin",
+      department: "Administration",
+      bio: "System Administrator with complete institutional access.",
+    });
+  }
+
+  let tpoUser = await User.findOne({ email: "tpo@interntrack.edu" });
+  if (!tpoUser) {
+    tpoUser = await User.create({
+      name: "Training & Placement Officer",
+      email: "tpo@interntrack.edu",
+      password: "Password123!",
+      role: "tpo",
+      department: "Placement Cell",
+      bio: "Manages corporate partnerships, internship drives, and student placements.",
+    });
+  }
+
+  const existingFaculty = await User.findOne({ email: "faculty@interntrack.edu" });
+  if (!existingFaculty) {
+    await User.create({
+      name: "Prof. Ananya Joshi",
+      email: "faculty@interntrack.edu",
+      password: "Password123!",
+      role: "faculty",
+      department: "Computer Science",
+      bio: "Faculty mentor overseeing student training and weekly internship logs.",
+    });
+  }
 
   const existingCoordinator = await User.findOne({ email: "coordinator@interntrack.edu" });
   const existingStudent = await User.findOne({ email: "aarav.sharma@interntrack.edu" });
@@ -31,6 +84,7 @@ export const seedDemoData = async () => {
       role: "student",
       rollNumber: "CS2023041",
       department: "Computer Science",
+      batch: "2023-2027",
       graduationYear: 2027,
       phone: "+91 91234 56780",
       skills: ["React", "Node.js", "Express", "MongoDB", "Tailwind CSS", "Python"],
@@ -175,8 +229,45 @@ export const seedDemoData = async () => {
     ]);
   }
 
+  if ((await Drive.countDocuments()) === 0) {
+    const nextMonth = new Date(Date.now() + 21 * 24 * 60 * 60 * 1000);
+    await Drive.insertMany([
+      {
+        company: "FinEdge Systems",
+        role: "Full Stack Engineering Intern",
+        location: "Bengaluru",
+        workMode: "Hybrid",
+        stipend: "₹28,000 / month",
+        eligibleDepartments: ["Computer Science", "Information Technology"],
+        eligibleBatchYear: 2027,
+        deadline: nextMonth,
+        description:
+          "Build modern React + Tailwind interfaces and Node.js/Express + MongoDB APIs with automated tests.",
+        status: "Open",
+        postedBy: tpoUser._id,
+      },
+      {
+        company: "NovaAI Solutions",
+        role: "Applied AI & LangChain Intern",
+        location: "Remote",
+        workMode: "Remote",
+        stipend: "₹35,000 / month",
+        eligibleDepartments: ["All"],
+        eligibleBatchYear: 2027,
+        deadline: nextMonth,
+        description:
+          "Develop structured LLM chains with LangChain.js, Google Gemini APIs, and prompt evaluation harnesses.",
+        status: "Open",
+        postedBy: tpoUser._id,
+      },
+    ]);
+  }
+
   console.log("Demo accounts ready:");
   console.log("  Student:     aarav.sharma@interntrack.edu / Password123!");
+  console.log("  Faculty:     faculty@interntrack.edu / Password123!");
+  console.log("  TPO:         tpo@interntrack.edu / Password123!");
+  console.log("  Admin:       admin@interntrack.edu / Password123!");
   console.log("  Coordinator: coordinator@interntrack.edu / Password123!");
 };
 

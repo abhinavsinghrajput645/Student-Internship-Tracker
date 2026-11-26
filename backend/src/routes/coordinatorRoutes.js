@@ -8,10 +8,11 @@ import {
   reviewStudentLog,
 } from "../controllers/coordinatorController.js";
 import { authenticate, authorizeRoles } from "../middleware/auth.js";
+import { STAFF_ROLES } from "../models/User.js";
 
 const router = Router();
 
-router.use(authenticate, authorizeRoles("coordinator"));
+router.use(authenticate, authorizeRoles(...STAFF_ROLES));
 
 router.get("/analytics", getCoordinatorAnalytics);
 router.get("/applications", listAllApplications);

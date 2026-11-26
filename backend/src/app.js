@@ -9,6 +9,11 @@ import applicationRoutes from "./routes/applicationRoutes.js";
 import logRoutes from "./routes/logRoutes.js";
 import coordinatorRoutes from "./routes/coordinatorRoutes.js";
 import aiRoutes from "./routes/aiRoutes.js";
+import adminRoutes from "./routes/adminRoutes.js";
+import driveRoutes from "./routes/driveRoutes.js";
+import { listStudents } from "./controllers/coordinatorController.js";
+import { authenticate, authorizeRoles } from "./middleware/auth.js";
+import { STAFF_ROLES } from "./models/User.js";
 import { notFoundHandler, errorHandler } from "./middleware/errorHandler.js";
 
 const app = express();
@@ -52,6 +57,9 @@ app.use("/api/applications", applicationRoutes);
 app.use("/api/logs", logRoutes);
 app.use("/api/coordinator", coordinatorRoutes);
 app.use("/api/ai", aiRoutes);
+app.use("/api/admin", adminRoutes);
+app.use("/api/drives", driveRoutes);
+app.get("/api/students", authenticate, authorizeRoles(...STAFF_ROLES), listStudents);
 
 app.use(notFoundHandler);
 app.use(errorHandler);

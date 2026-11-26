@@ -1,6 +1,7 @@
+import crypto from "crypto";
 import jwt from "jsonwebtoken";
 import { env } from "../config/env.js";
-import { User } from "../models/User.js";
+import { User, USER_ROLES, STAFF_ROLES } from "../models/User.js";
 import { AppError } from "../middleware/errorHandler.js";
 
 const signToken = (user) => {
@@ -24,6 +25,7 @@ export const register = async (req, res, next) => {
       role = "student",
       rollNumber = "",
       department = "",
+      batch = "",
       graduationYear,
       phone = "",
       skills = [],
@@ -38,14 +40,14 @@ export const register = async (req, res, next) => {
       throw new AppError("Password must be at least 6 characters long.", 400, "WEAK_PASSWORD");
     }
 
-    const normalizedRole = role === "coordinator" ? "coordinator" : "student";
+    const normalizedRole = USER_ROLES.includes(role) ? role : "student";
 
-    if (normalizedRole === "coordinator" && env.coordinatorAccessCode) {
+    if (STAFF_ROLES.includes(normalizedRole) && env.coordinatorAccessCode) {
       if (coordinatorAccessCode !== env.coordinatorAccessCode) {
         throw new AppError(
-          "Invalid coordinator access code. Please contact your placement office.",
+          "Invalid staff access code. Please contact your Admin or placement office.",
           403,
-          "INVALID_COORDINATOR_CODE"
+          "INVALID_STAFF_CODE"
         );
       }
     }
@@ -68,6 +70,7 @@ export const register = async (req, res, next) => {
       role: normalizedRole,
       rollNumber,
       department,
+      batch,
       graduationYear: graduationYear ? Number(graduationYear) : undefined,
       phone,
       skills: normalizedSkills,
@@ -127,6 +130,7 @@ export const updateProfile = async (req, res, next) => {
       "name",
       "rollNumber",
       "department",
+      "batch",
       "graduationYear",
       "phone",
       "bio",
@@ -163,6 +167,114 @@ export const updateProfile = async (req, res, next) => {
       message: "Profile updated successfully.",
       user: user.toSafeObject(),
     });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const changePassword = async (req, res, next) => {
+  try {
+    const { currentPassword, newPassword } = req.body;
+    if (!currentPassword || !newPassword) {
+      throw new AppError(
+        "Current password and new password are required.",
+        400,
+        "MISSING_FIELDS"
+      );
+    }
+    if (newPassword.length < 6) {
+      throw new AppError(
+        "New password must be at least 6 characters long.",
+        400,
+        "WEAK_PASSWORD"
+      );
+    }
+
+    const user = await User.findById(req.user._id).select("+password");
+    const isMatch = await user.comparePassword(currentPassword);
+    if (!isMatch) {
+      throw new AppError("Current password is incorrect.", 401, "INVALID_PASSWORD");
+    }
+
+    user.password = newPassword;
+    await user.save();
+
+    res.json({ message: "Password updated successfully." });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const forgotPassword = async (req, res, next) => {
+  try {
+    const { email } = req.body;
+    if (!email) {
+      throw new AppError("Email address is required.", 400, "MISSING_EMAIL");
+    }
+
+    const user = await User.findOne({ email: email.toLowerCase().trim() });
+    if (!user) {
+      // Do not disclose account existence in public forgot-password endpoint
+      return res.json({
+        message:
+          "If an account exists for that email, contact your Admin for a password reset token or check your institutional reset instructions.",
+      });
+    }
+
+    const rawToken = crypto.randomBytes(24).toString("hex");
+    const hashedToken = crypto.createHash("sha256").update(rawToken).digest("hex");
+
+    user.resetPasswordToken = hashedToken;
+    user.resetPasswordExpires = new Date(Date.now() + 30 * 60 * 1000); // 30 minutes
+    await user.save({ validateBeforeSave: false });
+
+    const payload = {
+      message:
+        "Password reset request recorded. Ask your System Admin to share your one-time reset token (or use the token below in local/test mode).",
+    };
+
+    // Only expose token directly in non-production local/test environments
+    if (env.nodeEnv !== "production") {
+      payload.devResetToken = rawToken;
+    }
+
+    res.json(payload);
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const resetPassword = async (req, res, next) => {
+  try {
+    const { token, newPassword } = req.body;
+    if (!token || !newPassword) {
+      throw new AppError("Reset token and new password are required.", 400, "MISSING_FIELDS");
+    }
+    if (newPassword.length < 6) {
+      throw new AppError(
+        "New password must be at least 6 characters long.",
+        400,
+        "WEAK_PASSWORD"
+      );
+    }
+
+    const hashedToken = crypto.createHash("sha256").update(String(token).trim()).digest("hex");
+
+    const user = await User.findOne({
+      resetPasswordToken: hashedToken,
+      resetPasswordExpires: { $gt: new Date() },
+    }).select("+password +resetPasswordToken +resetPasswordExpires");
+
+    if (!user) {
+      throw new AppError("Reset token is invalid or has expired.", 400, "INVALID_RESET_TOKEN");
+    }
+
+    user.password = newPassword;
+    user.resetPasswordToken = undefined;
+    user.resetPasswordExpires = undefined;
+    await user.save();
+
+    res.json({ message: "Password has been reset. You can now sign in with your new password." });
   } catch (error) {
     next(error);
   }

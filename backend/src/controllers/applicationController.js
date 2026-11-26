@@ -2,6 +2,7 @@ import fs from "fs";
 import path from "path";
 import { Application, APPLICATION_STATUSES } from "../models/Application.js";
 import { WeeklyLog } from "../models/WeeklyLog.js";
+import { STAFF_ROLES } from "../models/User.js";
 import { AppError } from "../middleware/errorHandler.js";
 import { UPLOADS_DIR } from "../middleware/upload.js";
 
@@ -170,7 +171,7 @@ export const getApplicationById = async (req, res, next) => {
     }
 
     if (
-      req.user.role !== "coordinator" &&
+      !STAFF_ROLES.includes(req.user.role) &&
       application.student._id.toString() !== req.user._id.toString()
     ) {
       throw new AppError("You do not have access to this application.", 403, "FORBIDDEN");
@@ -242,7 +243,7 @@ export const deleteApplication = async (req, res, next) => {
     }
 
     if (
-      req.user.role !== "coordinator" &&
+      !STAFF_ROLES.includes(req.user.role) &&
       application.student.toString() !== req.user._id.toString()
     ) {
       throw new AppError("You cannot delete this application.", 403, "FORBIDDEN");
@@ -324,7 +325,7 @@ export const downloadApplicationDocument = async (req, res, next) => {
     }
 
     if (
-      req.user.role !== "coordinator" &&
+      !STAFF_ROLES.includes(req.user.role) &&
       application.student.toString() !== req.user._id.toString()
     ) {
       throw new AppError("You do not have permission to view this document.", 403, "FORBIDDEN");

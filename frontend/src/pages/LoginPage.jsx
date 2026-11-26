@@ -4,6 +4,8 @@ import { GraduationCap, Sparkles, ShieldCheck, ArrowRight } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { getErrorMessage } from "../api/client";
 
+const STAFF_ROLES = ["faculty", "tpo", "admin", "coordinator"];
+
 export const LoginPage = () => {
   const { login } = useAuth();
   const navigate = useNavigate();
@@ -19,7 +21,7 @@ export const LoginPage = () => {
     setSubmitting(true);
     try {
       const user = await login({ email, password });
-      navigate(user.role === "coordinator" ? "/coordinator" : "/dashboard", { replace: true });
+      navigate(STAFF_ROLES.includes(user.role) ? "/coordinator" : "/dashboard", { replace: true });
     } catch (err) {
       setError(getErrorMessage(err));
     } finally {
@@ -42,11 +44,11 @@ export const LoginPage = () => {
           </div>
 
           <h2 className="mt-12 text-3xl sm:text-4xl font-bold leading-tight">
-            Track internships, weekly logs, and AI career prep in one workspace.
+            Track internships, placement drives, and AI career prep in one workspace.
           </h2>
           <p className="mt-4 text-slate-300 text-sm sm:text-base leading-relaxed">
-            Built for university students and faculty coordinators to manage applications, verify
-            offer letters, and prepare smarter with LangChain & Google Gemini.
+            Built for Students, Faculty Mentors, TPOs, and Administrators to manage internship
+            drives, weekly progress logs, document verification, and LangChain AI prep.
           </p>
         </div>
 
@@ -63,9 +65,9 @@ export const LoginPage = () => {
           <div className="flex items-start gap-3 p-4 rounded-xl bg-slate-800/70 border border-slate-700/80">
             <ShieldCheck className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
             <div>
-              <p className="text-sm font-semibold">Coordinator Verification</p>
+              <p className="text-sm font-semibold">4-Role Academic & TPO Governance</p>
               <p className="text-xs text-slate-400 mt-0.5">
-                Centralized verification for offer letters, completion certificates, and weekly logs.
+                Role-based dashboards for Students, Faculty, TPO, and System Admins.
               </p>
             </div>
           </div>
@@ -76,7 +78,7 @@ export const LoginPage = () => {
         <div className="w-full max-w-md bg-white rounded-2xl border border-slate-200 shadow-sm p-8">
           <h2 className="text-2xl font-bold text-slate-900">Sign in to your account</h2>
           <p className="text-sm text-slate-500 mt-1">
-            Access your Student or Coordinator dashboard.
+            Access your Student, Faculty, TPO, or Admin workspace.
           </p>
 
           {error && (
@@ -99,7 +101,15 @@ export const LoginPage = () => {
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">Password</label>
+              <div className="flex items-center justify-between mb-1">
+                <label className="block text-xs font-medium text-slate-700">Password</label>
+                <Link
+                  to="/forgot-password"
+                  className="text-xs font-medium text-blue-600 hover:underline"
+                >
+                  Forgot password?
+                </Link>
+              </div>
               <input
                 type="password"
                 required

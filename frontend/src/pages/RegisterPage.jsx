@@ -4,6 +4,13 @@ import { GraduationCap, ArrowRight } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { getErrorMessage } from "../api/client";
 
+const ROLE_OPTIONS = [
+  { value: "student", label: "Student" },
+  { value: "faculty", label: "Faculty" },
+  { value: "tpo", label: "TPO" },
+  { value: "admin", label: "Admin" },
+];
+
 export const RegisterPage = () => {
   const { register } = useAuth();
   const navigate = useNavigate();
@@ -15,6 +22,7 @@ export const RegisterPage = () => {
     role: "student",
     rollNumber: "",
     department: "Computer Science",
+    batch: "2023-2027",
     graduationYear: "2027",
     skills: "",
     coordinatorAccessCode: "",
@@ -34,7 +42,7 @@ export const RegisterPage = () => {
 
     try {
       const user = await register(form);
-      navigate(user.role === "coordinator" ? "/coordinator" : "/dashboard", { replace: true });
+      navigate(user.role === "student" ? "/dashboard" : "/coordinator", { replace: true });
     } catch (err) {
       setError(getErrorMessage(err));
     } finally {
@@ -52,7 +60,7 @@ export const RegisterPage = () => {
           <div>
             <h1 className="text-xl font-bold text-slate-900">Create InternTrack AI Account</h1>
             <p className="text-xs text-slate-500">
-              Register as a student or internship coordinator
+              Register as a Student, Faculty Mentor, TPO, or System Admin
             </p>
           </div>
         </div>
@@ -64,19 +72,19 @@ export const RegisterPage = () => {
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="grid grid-cols-2 gap-3 p-1 bg-slate-100 rounded-xl">
-            {["student", "coordinator"].map((roleOption) => (
+          <div className="grid grid-cols-4 gap-2 p-1 bg-slate-100 rounded-xl">
+            {ROLE_OPTIONS.map((opt) => (
               <button
-                key={roleOption}
+                key={opt.value}
                 type="button"
-                onClick={() => setForm((prev) => ({ ...prev, role: roleOption }))}
-                className={`py-2 rounded-lg text-sm font-semibold capitalize transition-colors ${
-                  form.role === roleOption
+                onClick={() => setForm((prev) => ({ ...prev, role: opt.value }))}
+                className={`py-2 rounded-lg text-xs sm:text-sm font-semibold transition-colors ${
+                  form.role === opt.value
                     ? "bg-white text-slate-900 shadow-xs"
                     : "text-slate-600 hover:text-slate-900"
                 }`}
               >
-                {roleOption}
+                {opt.label}
               </button>
             ))}
           </div>
@@ -90,7 +98,7 @@ export const RegisterPage = () => {
                 required
                 value={form.name}
                 onChange={handleChange}
-                placeholder="Aarav Sharma"
+                placeholder="Abhinav Singh"
                 className="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
             </div>
@@ -153,30 +161,40 @@ export const RegisterPage = () => {
                 </div>
                 <div>
                   <label className="block text-xs font-medium text-slate-700 mb-1">
-                    Graduation Year
+                    Batch / Graduation Year
                   </label>
-                  <input
-                    type="number"
-                    name="graduationYear"
-                    min={2020}
-                    max={2035}
-                    value={form.graduationYear}
-                    onChange={handleChange}
-                    className="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  />
+                  <div className="grid grid-cols-2 gap-2">
+                    <input
+                      type="text"
+                      name="batch"
+                      value={form.batch}
+                      onChange={handleChange}
+                      placeholder="2023-2027"
+                      className="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    />
+                    <input
+                      type="number"
+                      name="graduationYear"
+                      min={2020}
+                      max={2035}
+                      value={form.graduationYear}
+                      onChange={handleChange}
+                      className="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    />
+                  </div>
                 </div>
               </>
             ) : (
               <div className="sm:col-span-2">
                 <label className="block text-xs font-medium text-slate-700 mb-1">
-                  Coordinator Access Code
+                  Staff / Institutional Access Code *
                 </label>
                 <input
                   type="password"
                   name="coordinatorAccessCode"
                   value={form.coordinatorAccessCode}
                   onChange={handleChange}
-                  placeholder="Enter institution coordinator code (if configured)"
+                  placeholder="Enter institutional access code for Faculty / TPO / Admin"
                   className="w-full px-3.5 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>

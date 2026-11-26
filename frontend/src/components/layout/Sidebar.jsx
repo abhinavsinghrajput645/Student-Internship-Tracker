@@ -9,30 +9,59 @@ import {
   CheckSquare,
   UserCircle,
   GraduationCap,
+  Building2,
+  Shield,
+  Layers,
   LogOut,
   X,
 } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 
-const STUDENT_NAV = [
-  { to: "/dashboard", label: "Overview", icon: LayoutDashboard },
-  { to: "/applications", label: "Applications", icon: Briefcase },
-  { to: "/logs", label: "Weekly Logs", icon: ClipboardList },
-  { to: "/ai-tools", label: "AI Career Studio", icon: Sparkles },
-  { to: "/profile", label: "My Profile", icon: UserCircle },
-];
+const ROLE_LABELS = {
+  student: "Student Portal",
+  faculty: "Faculty Portal",
+  tpo: "TPO Portal",
+  admin: "Admin Portal",
+  coordinator: "Coordinator Portal",
+};
 
-const COORDINATOR_NAV = [
-  { to: "/coordinator", label: "Coordinator Hub", icon: LayoutDashboard, end: true },
-  { to: "/coordinator/applications", label: "Verify Applications", icon: CheckSquare },
-  { to: "/coordinator/students", label: "Students Directory", icon: Users },
-  { to: "/ai-tools", label: "AI Career Studio", icon: Sparkles },
-  { to: "/profile", label: "My Profile", icon: UserCircle },
-];
+const getNavItems = (role) => {
+  if (role === "student") {
+    return [
+      { to: "/dashboard", label: "Overview", icon: LayoutDashboard },
+      { to: "/drives", label: "Internship Drives", icon: Building2 },
+      { to: "/applications", label: "Applications", icon: Briefcase },
+      { to: "/logs", label: "Weekly Logs", icon: ClipboardList },
+      { to: "/ai-tools", label: "AI Career Studio", icon: Sparkles },
+      { to: "/profile", label: "My Profile", icon: UserCircle },
+    ];
+  }
+
+  const items = [
+    { to: "/coordinator", label: "Analytics Hub", icon: LayoutDashboard, end: true },
+    { to: "/drives", label: "Companies & Drives", icon: Building2 },
+    { to: "/coordinator/applications", label: "Verify Applications", icon: CheckSquare },
+    { to: "/coordinator/students", label: "Students Directory", icon: Users },
+  ];
+
+  if (role === "tpo" || role === "admin") {
+    items.push({ to: "/admin/academics", label: "Departments & Batches", icon: Layers });
+  }
+  if (role === "admin") {
+    items.push({ to: "/admin/users", label: "Users & Roles", icon: Shield });
+  }
+
+  items.push(
+    { to: "/ai-tools", label: "AI Career Studio", icon: Sparkles },
+    { to: "/profile", label: "My Profile", icon: UserCircle }
+  );
+
+  return items;
+};
 
 export const Sidebar = ({ open, onClose }) => {
   const { user, logout } = useAuth();
-  const navItems = user?.role === "coordinator" ? COORDINATOR_NAV : STUDENT_NAV;
+  const navItems = getNavItems(user?.role);
 
   return (
     <>
@@ -58,7 +87,7 @@ export const Sidebar = ({ open, onClose }) => {
                 InternTrack AI
               </span>
               <span className="text-[11px] text-slate-400 font-medium">
-                {user?.role === "coordinator" ? "Coordinator Portal" : "Student Portal"}
+                {ROLE_LABELS[user?.role] || "Portal"}
               </span>
             </div>
           </div>
@@ -105,7 +134,7 @@ export const Sidebar = ({ open, onClose }) => {
               <p className="text-sm font-medium text-white truncate">{user?.name}</p>
               <p className="text-xs text-slate-400 truncate flex items-center gap-1">
                 <UserCheck className="w-3 h-3" />
-                <span className="capitalize">{user?.role}</span>
+                <span className="uppercase">{user?.role}</span>
               </p>
             </div>
           </div>

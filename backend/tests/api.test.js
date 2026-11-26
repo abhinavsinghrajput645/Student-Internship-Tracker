@@ -198,6 +198,110 @@ describe("InternTrack AI Full-Stack API Integration Tests", () => {
     env.geminiApiKey = originalKey;
   });
 
+  it("supports 4-role RBAC (Admin, TPO, Faculty, Student), drives, academics, and password reset", async () => {
+    const adminRes = await request(app).post("/api/auth/register").send({
+      name: "Admin User",
+      email: "admin.test@college.edu",
+      password: "Password123!",
+      role: "admin",
+      department: "Administration",
+      coordinatorAccessCode: env.coordinatorAccessCode,
+    });
+    assert.equal(adminRes.status, 201);
+    const adminToken = adminRes.body.token;
+
+    const tpoRes = await request(app).post("/api/auth/register").send({
+      name: "TPO User",
+      email: "tpo.test@college.edu",
+      password: "Password123!",
+      role: "tpo",
+      department: "Placement Cell",
+      coordinatorAccessCode: env.coordinatorAccessCode,
+    });
+    assert.equal(tpoRes.status, 201);
+    const tpoToken = tpoRes.body.token;
+
+    const facultyRes = await request(app).post("/api/auth/register").send({
+      name: "Faculty User",
+      email: "faculty.test@college.edu",
+      password: "Password123!",
+      role: "faculty",
+      department: "Computer Science",
+      coordinatorAccessCode: env.coordinatorAccessCode,
+    });
+    assert.equal(facultyRes.status, 201);
+    const facultyToken = facultyRes.body.token;
+
+    // GET /api/students allowed for faculty/tpo/admin, forbidden for student
+    const studentsAllowed = await request(app)
+      .get("/api/students")
+      .set("Authorization", `Bearer ${facultyToken}`);
+    assert.equal(studentsAllowed.status, 200);
+    assert.ok(studentsAllowed.body.students.length >= 1);
+
+    const studentsForbidden = await request(app)
+      .get("/api/students")
+      .set("Authorization", `Bearer ${studentToken}`);
+    assert.equal(studentsForbidden.status, 403);
+
+    // Department & Batch management by Admin/TPO
+    const deptRes = await request(app)
+      .post("/api/admin/departments")
+      .set("Authorization", `Bearer ${adminToken}`)
+      .send({ name: "Computer Science", code: "CSE", hodName: "Dr. Gupta" });
+    assert.equal(deptRes.status, 201);
+
+    const batchRes = await request(app)
+      .post("/api/admin/batches")
+      .set("Authorization", `Bearer ${tpoToken}`)
+      .send({ name: "2023-2027", graduationYear: 2027 });
+    assert.equal(batchRes.status, 201);
+
+    // TPO publishes a drive; student applies to it
+    const driveRes = await request(app)
+      .post("/api/drives")
+      .set("Authorization", `Bearer ${tpoToken}`)
+      .send({
+        company: "DeltaTech",
+        role: "Backend Intern",
+        location: "Noida",
+        workMode: "Hybrid",
+        stipend: "20000",
+      });
+    assert.equal(driveRes.status, 201);
+
+    const applyDriveRes = await request(app)
+      .post(`/api/drives/${driveRes.body.drive._id}/apply`)
+      .set("Authorization", `Bearer ${studentToken}`);
+    assert.equal(applyDriveRes.status, 201);
+    assert.equal(applyDriveRes.body.application.company, "DeltaTech");
+
+    // Admin generates password reset token & student resets password
+    const usersList = await request(app)
+      .get("/api/admin/users?role=student")
+      .set("Authorization", `Bearer ${adminToken}`);
+    assert.equal(usersList.status, 200);
+    const studentId = usersList.body.users[0]._id;
+
+    const resetTokenRes = await request(app)
+      .post(`/api/admin/users/${studentId}/reset-token`)
+      .set("Authorization", `Bearer ${adminToken}`);
+    assert.equal(resetTokenRes.status, 200);
+    assert.ok(resetTokenRes.body.resetToken);
+
+    const resetPwdRes = await request(app).post("/api/auth/reset-password").send({
+      token: resetTokenRes.body.resetToken,
+      newPassword: "NewPassword123!",
+    });
+    assert.equal(resetPwdRes.status, 200);
+
+    const reloginRes = await request(app).post("/api/auth/login").send({
+      email: "student.test@college.edu",
+      password: "NewPassword123!",
+    });
+    assert.equal(reloginRes.status, 200);
+  });
+
   it("deletes weekly log and application cleanly", async () => {
     const delLogRes = await request(app)
       .delete(`/api/logs/${logId}`)

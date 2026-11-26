@@ -1,6 +1,9 @@
 import mongoose from "mongoose";
 import bcrypt from "bcryptjs";
 
+export const USER_ROLES = ["student", "faculty", "tpo", "admin", "coordinator"];
+export const STAFF_ROLES = ["faculty", "tpo", "admin", "coordinator"];
+
 const userSchema = new mongoose.Schema(
   {
     name: {
@@ -25,7 +28,7 @@ const userSchema = new mongoose.Schema(
     },
     role: {
       type: String,
-      enum: ["student", "coordinator"],
+      enum: USER_ROLES,
       default: "student",
     },
     rollNumber: {
@@ -34,6 +37,11 @@ const userSchema = new mongoose.Schema(
       default: "",
     },
     department: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+    batch: {
       type: String,
       trim: true,
       default: "",
@@ -63,6 +71,14 @@ const userSchema = new mongoose.Schema(
       default: "",
       maxlength: 20000,
     },
+    resetPasswordToken: {
+      type: String,
+      select: false,
+    },
+    resetPasswordExpires: {
+      type: Date,
+      select: false,
+    },
   },
   {
     timestamps: true,
@@ -83,6 +99,8 @@ userSchema.methods.comparePassword = async function comparePassword(candidatePas
 userSchema.methods.toSafeObject = function toSafeObject() {
   const obj = this.toObject();
   delete obj.password;
+  delete obj.resetPasswordToken;
+  delete obj.resetPasswordExpires;
   return obj;
 };
 

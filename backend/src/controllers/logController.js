@@ -1,5 +1,6 @@
 import { WeeklyLog } from "../models/WeeklyLog.js";
 import { Application } from "../models/Application.js";
+import { STAFF_ROLES } from "../models/User.js";
 import { AppError } from "../middleware/errorHandler.js";
 
 export const getMyLogs = async (req, res, next) => {
@@ -134,7 +135,7 @@ export const deleteLog = async (req, res, next) => {
     }
 
     if (
-      req.user.role !== "coordinator" &&
+      !STAFF_ROLES.includes(req.user.role) &&
       log.student.toString() !== req.user._id.toString()
     ) {
       throw new AppError("You cannot delete this weekly log.", 403, "FORBIDDEN");
