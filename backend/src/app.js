@@ -43,6 +43,15 @@ if (env.nodeEnv !== "test") {
 app.use(express.json({ limit: "2mb" }));
 app.use(express.urlencoded({ extended: true }));
 
+app.get("/", (_req, res) => {
+  res.json({
+    status: "ok",
+    service: "InternTrack AI – Smart Student Internship Management System API",
+    health: "/api/health",
+    ai: getAiStatus(),
+  });
+});
+
 app.get("/api/health", (_req, res) => {
   res.json({
     status: "ok",
