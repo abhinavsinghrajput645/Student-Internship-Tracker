@@ -91,7 +91,7 @@ export const ApplicationFormModal = ({ isOpen, onClose, initialData, onSaved }) 
       isOpen={isOpen}
       onClose={onClose}
       title={initialData ? "Edit Internship Application" : "Add Internship Application"}
-      subtitle="Track company details, status milestones, and job description for AI prep."
+      subtitle="Track company details, status milestones, and job description."
     >
       <form onSubmit={handleSubmit} className="space-y-4">
         {error && (
@@ -239,7 +239,7 @@ export const ApplicationFormModal = ({ isOpen, onClose, initialData, onSaved }) 
 
         <div>
           <label className="block text-xs font-medium text-slate-700 mb-1">
-            Job Description (used by AI Resume Analyzer & Interview Generator)
+            Job Description
           </label>
           <textarea
             name="jobDescription"

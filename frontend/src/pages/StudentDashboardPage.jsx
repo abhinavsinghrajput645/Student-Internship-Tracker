@@ -7,7 +7,7 @@ import {
   Clock,
   CheckCircle2,
   Plus,
-  Sparkles,
+  Building2,
   ArrowRight,
 } from "lucide-react";
 import {
@@ -68,11 +68,11 @@ export const StudentDashboardPage = () => {
       actions={
         <div className="flex items-center gap-2">
           <Link
-            to="/ai-tools"
+            to="/drives"
             className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-300 bg-white text-sm font-medium text-slate-700 hover:bg-slate-50"
           >
-            <Sparkles className="w-4 h-4 text-blue-600" />
-            AI Studio
+            <Building2 className="w-4 h-4 text-blue-600" />
+            Browse Drives
           </Link>
           <button
             type="button"

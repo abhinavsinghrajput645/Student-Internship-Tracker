@@ -58,7 +58,7 @@ export const RegisterPage = () => {
             <GraduationCap className="w-6 h-6 text-white" />
           </div>
           <div>
-            <h1 className="text-xl font-bold text-slate-900">Create InternTrack AI Account</h1>
+            <h1 className="text-xl font-bold text-slate-900">Create InternTrack Account</h1>
             <p className="text-xs text-slate-500">
               Register as a Student, Faculty Mentor, TPO, or System Admin
             </p>

@@ -3,7 +3,6 @@ import {
   LayoutDashboard,
   Briefcase,
   ClipboardList,
-  Sparkles,
   UserCheck,
   Users,
   CheckSquare,
@@ -32,7 +31,6 @@ const getNavItems = (role) => {
       { to: "/drives", label: "Internship Drives", icon: Building2 },
       { to: "/applications", label: "Applications", icon: Briefcase },
       { to: "/logs", label: "Weekly Logs", icon: ClipboardList },
-      { to: "/ai-tools", label: "AI Career Studio", icon: Sparkles },
       { to: "/profile", label: "My Profile", icon: UserCircle },
     ];
   }
@@ -51,10 +49,7 @@ const getNavItems = (role) => {
     items.push({ to: "/admin/users", label: "Users & Roles", icon: Shield });
   }
 
-  items.push(
-    { to: "/ai-tools", label: "AI Career Studio", icon: Sparkles },
-    { to: "/profile", label: "My Profile", icon: UserCircle }
-  );
+  items.push({ to: "/profile", label: "My Profile", icon: UserCircle });
 
   return items;
 };
@@ -84,7 +79,7 @@ export const Sidebar = ({ open, onClose }) => {
             </div>
             <div>
               <span className="font-bold text-base tracking-tight text-white block leading-tight">
-                InternTrack AI
+                InternTrack
               </span>
               <span className="text-[11px] text-slate-400 font-medium">
                 {ROLE_LABELS[user?.role] || "Portal"}

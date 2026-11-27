@@ -55,7 +55,7 @@ export const ForgotPasswordPage = () => {
           </div>
           <div>
             <h1 className="text-xl font-bold text-slate-900">Password Reset</h1>
-            <p className="text-xs text-slate-500">Recover access to your InternTrack AI account</p>
+            <p className="text-xs text-slate-500">Recover access to your InternTrack account</p>
           </div>
         </div>
 

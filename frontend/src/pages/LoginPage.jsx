@@ -1,10 +1,17 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { GraduationCap, Sparkles, ShieldCheck, ArrowRight } from "lucide-react";
+import { GraduationCap, Briefcase, ShieldCheck, ArrowRight } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { getErrorMessage } from "../api/client";
 
 const STAFF_ROLES = ["faculty", "tpo", "admin", "coordinator"];
+
+const DEMO_ACCOUNTS = [
+  { label: "Admin", email: "admin@interntrack.edu" },
+  { label: "Student", email: "aarav.sharma@interntrack.edu" },
+  { label: "TPO", email: "tpo@interntrack.edu" },
+  { label: "Faculty", email: "faculty@interntrack.edu" },
+];
 
 export const LoginPage = () => {
   const { login } = useAuth();
@@ -29,6 +36,12 @@ export const LoginPage = () => {
     }
   };
 
+  const fillDemo = (demoEmail) => {
+    setEmail(demoEmail);
+    setPassword("Password123!");
+    setError("");
+  };
+
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col lg:flex-row">
       <div className="lg:w-5/12 bg-slate-900 text-white p-8 sm:p-12 flex flex-col justify-between">
@@ -38,27 +51,27 @@ export const LoginPage = () => {
               <GraduationCap className="w-6 h-6 text-white" />
             </div>
             <div>
-              <h1 className="text-xl font-bold tracking-tight">InternTrack AI</h1>
-              <p className="text-xs text-slate-400">Smart Student Internship Management</p>
+              <h1 className="text-xl font-bold tracking-tight">InternTrack</h1>
+              <p className="text-xs text-slate-400">Student Internship Management System</p>
             </div>
           </div>
 
           <h2 className="mt-12 text-3xl sm:text-4xl font-bold leading-tight">
-            Track internships, placement drives, and AI career prep in one workspace.
+            Track internships, placement drives, and weekly progress in one workspace.
           </h2>
           <p className="mt-4 text-slate-300 text-sm sm:text-base leading-relaxed">
             Built for Students, Faculty Mentors, TPOs, and Administrators to manage internship
-            drives, weekly progress logs, document verification, and LangChain AI prep.
+            drives, weekly progress logs, document verification, and placement analytics.
           </p>
         </div>
 
         <div className="mt-10 space-y-4">
           <div className="flex items-start gap-3 p-4 rounded-xl bg-slate-800/70 border border-slate-700/80">
-            <Sparkles className="w-5 h-5 text-blue-400 shrink-0 mt-0.5" />
+            <Briefcase className="w-5 h-5 text-blue-400 shrink-0 mt-0.5" />
             <div>
-              <p className="text-sm font-semibold">Applied AI Career Studio</p>
+              <p className="text-sm font-semibold">Drives & Application Funnel</p>
               <p className="text-xs text-slate-400 mt-0.5">
-                Resume gap analysis, tailored interview Q&A, and professional recruiter emails.
+                Browse campus drives, track status stages, and submit weekly internship logs.
               </p>
             </div>
           </div>
@@ -130,8 +143,26 @@ export const LoginPage = () => {
             </button>
           </form>
 
+          <div className="mt-6 pt-5 border-t border-slate-100">
+            <p className="text-xs font-medium text-slate-500 mb-2">
+              Quick Demo Fill (Password: <code className="text-slate-700">Password123!</code>):
+            </p>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              {DEMO_ACCOUNTS.map((acc) => (
+                <button
+                  key={acc.label}
+                  type="button"
+                  onClick={() => fillDemo(acc.email)}
+                  className="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-xs font-medium text-slate-700 hover:bg-slate-100"
+                >
+                  {acc.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
           <p className="mt-6 text-center text-sm text-slate-600">
-            New to InternTrack AI?{" "}
+            New to InternTrack?{" "}
             <Link to="/register" className="font-semibold text-blue-600 hover:underline">
               Create an account
             </Link>

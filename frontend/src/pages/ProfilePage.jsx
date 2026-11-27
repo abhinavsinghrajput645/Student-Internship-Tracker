@@ -211,7 +211,7 @@ export const ProfilePage = () => {
             {user?.role === "student" && (
               <div>
                 <label className="block text-xs font-medium text-slate-700 mb-1">
-                  Default Resume Text (auto-loaded in AI Resume Analyzer)
+                  Resume Summary / Notes
                 </label>
                 <textarea
                   name="resumeText"

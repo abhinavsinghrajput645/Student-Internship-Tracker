@@ -6,7 +6,6 @@ import { ForgotPasswordPage } from "./pages/ForgotPasswordPage";
 import { StudentDashboardPage } from "./pages/StudentDashboardPage";
 import { ApplicationsPage } from "./pages/ApplicationsPage";
 import { WeeklyLogsPage } from "./pages/WeeklyLogsPage";
-import { AiToolsPage } from "./pages/AiToolsPage";
 import { ProfilePage } from "./pages/ProfilePage";
 import { DrivesPage } from "./pages/DrivesPage";
 import { AcademicsAdminPage } from "./pages/AcademicsAdminPage";
@@ -24,7 +23,7 @@ const ProtectedRoute = ({ allowedRoles, children }) => {
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-slate-50 text-sm text-slate-500">
-        Loading InternTrack AI...
+        Loading InternTrack...
       </div>
     );
   }
@@ -144,14 +143,6 @@ export function App() {
             element={
               <ProtectedRoute allowedRoles={ALL_ROLES}>
                 <DrivesPage />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/ai-tools"
-            element={
-              <ProtectedRoute allowedRoles={ALL_ROLES}>
-                <AiToolsPage />
               </ProtectedRoute>
             }
           />
