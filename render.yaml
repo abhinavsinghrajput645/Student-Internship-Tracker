@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: interntrack-ai-backend
+    name: interntrack-ai
     runtime: node
     rootDir: backend
     buildCommand: npm install

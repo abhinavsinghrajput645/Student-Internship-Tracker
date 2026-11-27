@@ -4,25 +4,24 @@ InternTrack AI is a full-stack web application and Applied AI platform designed 
 
 ---
 
-## Live Deployment Links
+## Live Deployment (Render)
 
-- **Live Render Backend Deployment**: https://student-internship-tracker-i80l.onrender.com
-- **Render API Health Check**: https://student-internship-tracker-i80l.onrender.com/api/health
-- **Live Frontend Web Application (Vercel)**: https://student-internship-tracker-brown.vercel.app
+- **Live Website URL (Render)**: https://student-internship-tracker-i80l.onrender.com
+- **API Health Check**: https://student-internship-tracker-i80l.onrender.com/api/health
 
-> **Note**: Render's free tier spins down after inactivity, so the very first request may take 30–50 seconds to wake up.
+> **Note**: Render's free tier spins down after inactivity, so the first request may take 30–50 seconds to wake up.
 
 ---
 
-## Demo User Login Credentials (All Roles)
+## User Login Credentials (All Roles)
 
-Sign in on the live web application at **https://student-internship-tracker-brown.vercel.app/login**:
+Sign in on **https://student-internship-tracker-i80l.onrender.com/login**:
 
-| Role | Username / Email | Password | Access Scope |
+| Role | Username / Email | Password | Permissions & Scope |
 | --- | --- | --- | --- |
-| **Admin** | `admin@interntrack.edu` | `Password123!` | Complete system access: user & role management, department/batch management, password reset tokens, drives, and analytics |
+| **Admin** | `admin@interntrack.edu` | `Password123!` | Complete system access: user & role management, department/batch setup, password reset tokens, drives, and analytics |
 | **Student** | `aarav.sharma@interntrack.edu` | `Password123!` | Student dashboard, internship drives, application CRUD, document uploads, weekly logs, profile, and AI Career Studio |
-| **TPO** | `tpo@interntrack.edu` | `Password123!` | Companies & internship drives, department/batch setup, application verification, student directory, and analytics |
+| **TPO** | `tpo@interntrack.edu` | `Password123!` | Companies & internship drives, department/batch management, application verification, student directory, and analytics |
 | **Faculty** | `faculty@interntrack.edu` | `Password123!` | Training & student performance monitoring, weekly log reviews with mentor feedback, and application verification |
 
 - **Admin Username**: `admin@interntrack.edu`
@@ -30,13 +29,13 @@ Sign in on the live web application at **https://student-internship-tracker-brow
 - **Student Username**: `aarav.sharma@interntrack.edu`
 - **Student Password**: `Password123!`
 
-*(New accounts can also be registered at `/register`; staff roles `faculty`, `tpo`, and `admin` require the configured `COORDINATOR_ACCESS_CODE`.)*
+*(New accounts can also be registered at `/register`; staff roles `faculty`, `tpo`, and `admin` require the configured institutional access code.)*
 
 ---
 
 ## Key Features
 
-### Full-Stack Internship Management
+### Core Internship Management & Role Dashboards
 - **Role-Based Access Control (RBAC)**: JWT and bcrypt authentication supporting four primary roles: **Admin**, **TPO**, **Faculty**, and **Student**.
 - **Password Management**: Authenticated password change (`My Profile`), self-service password reset (`/forgot-password`), and Admin one-time reset token generation.
 - **Student Dashboard**: Real-time statistics, application funnel bar chart, monthly activity trend chart, recent applications, and logged hours summary.
@@ -67,7 +66,7 @@ All AI features use `@langchain/google-genai` (`ChatGoogleGenerativeAI`) and `@l
 - **Authentication**: JSON Web Tokens (`jsonwebtoken`), Password Hashing (`bcryptjs`)
 - **AI**: LangChain.js (`@langchain/core`, `@langchain/google-genai`), Zod, Google Gemini API (`gemini-2.5-flash`)
 - **Testing**: Node Test Runner, Supertest, MongoDB Memory Server
-- **Deployment**: Render (Backend) & Vercel (Frontend)
+- **Deployment**: Render (unified frontend + API web service)
 
 ---
 
@@ -80,7 +79,9 @@ StudentInternshipTracker/
 ├── .gitignore
 ├── backend/
 │   ├── .env.example
-│   ├── package.json
+│   ├── package.json         # Automatically builds frontend/dist on postinstall
+│   ├── scripts/
+│   │   └── build-frontend.js
 │   ├── src/
 │   │   ├── config/          # Environment loader & MongoDB connection
 │   │   ├── controllers/     # Auth, applications, logs, coordinator, drives, admin, AI controllers
@@ -89,13 +90,12 @@ StudentInternshipTracker/
 │   │   ├── routes/          # Express API routers
 │   │   ├── services/        # LangChain.js + Gemini structured output chains
 │   │   ├── utils/           # Seed script for demo accounts & sample data
-│   │   ├── app.js           # Express application setup
+│   │   ├── app.js           # Serves /api/* routes + React SPA from frontend/dist
 │   │   └── server.js        # Server entrypoint
 │   └── tests/               # Node test + Supertest integration tests
 └── frontend/
     ├── .env.example
     ├── package.json
-    ├── vercel.json          # SPA routing configuration for Vercel
     └── src/
         ├── api/             # Axios client & authenticated file fetcher
         ├── components/      # Layout, sidebar, charts, modals, badges
@@ -139,18 +139,14 @@ cp frontend/.env.example frontend/.env
 VITE_API_URL=http://localhost:5001/api
 ```
 
-### 3. Install Dependencies
+### 3. Install Dependencies & Seed Data
 ```bash
 cd backend && npm install
 cd ../frontend && npm install
+cd ../backend && npm run seed
 ```
 
-### 4. Seed Sample Data (Optional)
-```bash
-cd backend && npm run seed
-```
-
-### 5. Run Locally
+### 4. Run Locally
 ```bash
 # Terminal 1 – Backend API
 cd backend && npm run dev
@@ -160,7 +156,7 @@ cd frontend && npm run dev
 ```
 Open `http://localhost:5173` in your browser.
 
-### 6. Run Tests & Production Build
+### 5. Run Tests & Production Build
 ```bash
 # Backend integration tests
 cd backend && npm test
@@ -171,39 +167,11 @@ cd frontend && npm run build
 
 ---
 
-## API Overview
+## Deployment on Render (Unified Web Service)
 
-| Prefix / Endpoint | Purpose |
-| --- | --- |
-| `GET /` & `GET /api/health` | Service status, live links, and Gemini AI configuration status |
-| `/api/auth` | Register, login, forgot/reset password, change password, profile |
-| `GET /api/students` | Staff endpoint for student directory & stats |
-| `/api/applications` | Student internship CRUD, dashboard stats, document upload/download |
-| `/api/logs` | Weekly progress logs CRUD |
-| `/api/drives` | TPO/Admin company internship drives & student 1-click apply |
-| `/api/coordinator` | Staff analytics, student directory, application verification, log reviews |
-| `/api/admin` | Departments, batches, user & role management, password reset tokens |
-| `/api/ai` | LangChain + Gemini resume analyzer, interview generator, email generator, history |
-
----
-
-## Deployment Guide
-
-### Backend on Render
 1. Connect this GitHub repository in **Render** -> **New Web Service**.
 2. Configure:
    - **Root Directory**: `backend`
-   - **Build Command**: `npm install`
+   - **Build Command**: `npm install` *(automatically builds `frontend/dist` via `postinstall`)*
    - **Start Command**: `npm start`
-3. Add environment variables: `NODE_ENV=production`, `MONGODB_URI`, `JWT_SECRET`, `CLIENT_URL`, `COORDINATOR_ACCESS_CODE`, `GEMINI_API_KEY`, `GEMINI_MODEL=gemini-2.5-flash`.
-
-### Frontend on Vercel
-1. Import this GitHub repository in **Vercel**.
-2. Configure:
-   - **Root Directory**: `frontend`
-   - **Framework Preset**: `Vite`
-   - **Build Command**: `npm run build`
-   - **Output Directory**: `dist`
-3. Add environment variable:
-   - `VITE_API_URL=https://student-internship-tracker-i80l.onrender.com/api`
-4. `frontend/vercel.json` handles SPA route rewrites automatically.
+3. Add environment variables: `NODE_ENV=production`, `MONGODB_URI`, `JWT_SECRET`, `CLIENT_URL=https://student-internship-tracker-i80l.onrender.com`, `COORDINATOR_ACCESS_CODE`, `GEMINI_API_KEY`, `GEMINI_MODEL=gemini-2.5-flash`.
