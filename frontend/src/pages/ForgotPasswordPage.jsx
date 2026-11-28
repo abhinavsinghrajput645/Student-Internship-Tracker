@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { KeyRound, CheckCircle2, ArrowLeft } from "lucide-react";
+import { Footer } from "../components/layout/Footer";
 import api, { getErrorMessage } from "../api/client";
 
 export const ForgotPasswordPage = () => {
@@ -47,7 +48,17 @@ export const ForgotPasswordPage = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 flex items-center justify-center p-6">
+    <div className="min-h-screen bg-slate-50 flex flex-col">
+      <header className="bg-white border-b border-slate-200">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between">
+          <span className="font-bold text-slate-900 tracking-tight">InternTrack</span>
+          <span className="text-xs sm:text-sm font-semibold text-blue-800 bg-blue-50 border border-blue-200 px-3 py-1 rounded-full">
+            ABESEC Ghaziabad
+          </span>
+        </div>
+      </header>
+
+      <div className="flex-1 flex items-center justify-center p-6">
       <div className="w-full max-w-md bg-white rounded-2xl border border-slate-200 shadow-sm p-8">
         <div className="flex items-center gap-3 mb-5">
           <div className="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center">
@@ -171,6 +182,9 @@ export const ForgotPasswordPage = () => {
           Back to Sign In
         </Link>
       </div>
+      </div>
+
+      <Footer />
     </div>
   );
 };

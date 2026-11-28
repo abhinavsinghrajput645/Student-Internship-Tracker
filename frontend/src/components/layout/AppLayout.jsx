@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Menu } from "lucide-react";
 import { Sidebar } from "./Sidebar";
+import { Footer } from "./Footer";
 import { useAuth } from "../../context/AuthContext";
 
 export const AppLayout = ({ title, subtitle, actions, children }) => {
@@ -36,6 +37,9 @@ export const AppLayout = ({ title, subtitle, actions, children }) => {
             <div className="flex items-center gap-3 shrink-0">
               {actions}
               <div className="hidden sm:flex items-center gap-2 pl-3 border-l border-slate-200">
+                <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-900 text-white">
+                  ABESEC Ghaziabad
+                </span>
                 <span className="text-xs font-medium px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-200 capitalize">
                   {user?.department || user?.role}
                 </span>
@@ -47,6 +51,8 @@ export const AppLayout = ({ title, subtitle, actions, children }) => {
         <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
           {children}
         </main>
+
+        <Footer />
       </div>
     </div>
   );

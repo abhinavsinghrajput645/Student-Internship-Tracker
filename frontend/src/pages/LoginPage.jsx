@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { GraduationCap, Briefcase, ShieldCheck, ArrowRight } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
+import { Footer } from "../components/layout/Footer";
 import { getErrorMessage } from "../api/client";
 
 const STAFF_ROLES = ["faculty", "tpo", "admin", "coordinator"];
@@ -43,7 +44,22 @@ export const LoginPage = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col lg:flex-row">
+    <div className="min-h-screen bg-slate-50 flex flex-col">
+      <header className="bg-white border-b border-slate-200">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between">
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center">
+              <GraduationCap className="w-5 h-5 text-white" />
+            </div>
+            <span className="font-bold text-slate-900 tracking-tight">InternTrack</span>
+          </div>
+          <span className="text-xs sm:text-sm font-semibold text-blue-800 bg-blue-50 border border-blue-200 px-3 py-1 rounded-full">
+            ABESEC Ghaziabad
+          </span>
+        </div>
+      </header>
+
+      <div className="flex-1 flex flex-col lg:flex-row">
       <div className="lg:w-5/12 bg-slate-900 text-white p-8 sm:p-12 flex flex-col justify-between">
         <div>
           <div className="flex items-center gap-3">
@@ -169,6 +185,9 @@ export const LoginPage = () => {
           </p>
         </div>
       </div>
+      </div>
+
+      <Footer />
     </div>
   );
 };
