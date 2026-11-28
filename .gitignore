@@ -15,6 +15,7 @@ frontend/dist/
 
 # Generated PDFs
 README.pdf
+SYSTEM_DESIGN.pdf
 
 # Logs and OS files
 npm-debug.log*

@@ -1,6 +1,8 @@
-# ABES Engineering College (College Code - 032)
+# ABES Engineering College, Ghaziabad (College Code - 032)
 # FSD PROJECT – System Design Document
 ## Project Title: InternTrack – Smart Student Internship Management System
+
+**Submitted By:** ABHINAV SINGH, ABHISHEK SINGH | **Branch & Section:** CSE – CSE11 | **Live URL:** https://student-internship-tracker-i80l.onrender.com
 
 ---
 
